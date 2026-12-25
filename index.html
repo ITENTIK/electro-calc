@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="РадиоСправочник" />
+  <meta name="description" content="Автономный карманный калькулятор-справочник радиолюбителя и электрика" />
+  <title>Карманный справочник радиолюбителя и электрика</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M8 32h10l5-12 9 24 9-24 5 12h10' fill='none' stroke='%233b82f6' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='12' r='4' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="manifest" id="app-manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%9A%D0%B0%D1%80%D0%BC%D0%B0%D0%BD%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%20%D1%80%D0%B0%D0%B4%D0%B8%D0%BE%D0%BB%D1%8E%D0%B1%D0%B8%D1%82%D0%B5%D0%BB%D1%8F%20%D0%B8%20%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%B8%D0%BA%D0%B0%22%2C%22short_name%22%3A%22%D0%A0%D0%B0%D0%B4%D0%B8%D0%BE%D0%A1%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D1%87%D0%BD%D0%B8%D0%BA%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
+  <style>
+    :root {
+      --bg-base: #090e1a;
+      --bg-gradient: radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.14), transparent 40%),
+                     radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.10), transparent 45%),
+                     #090e1a;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-solid: #0f172a;
+      --surface-elevated: rgba(30, 41, 59, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --blue: #3b82f6;
+      --blue-glow: rgba(59, 130, 246, 0.28);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.25);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --danger: #ef4444;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-gradient);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 14px 42px;
+    }
+
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(16, 185, 129, 0.2));
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #60a5fa;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .badge-offline {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      padding: 6px;
+      background: rgba(9, 14, 26, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+      min-height: 54px;
+      text-align: center;
+    }
+
+    .tab-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(30, 41, 59, 0.55);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.28), rgba(59, 130, 246, 0.14));
+      border-color: rgba(59, 130, 246, 0.55);
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.18);
+    }
+
+    .tab-btn.active svg {
+      color: #60a5fa;
+    }
+
+    .panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-main);
+    }
+
+    .card-title span.tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-glow);
+    }
+
+    select.unit-select {
+      width: 96px;
+      flex-shrink: 0;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .seg-control {
+      display: flex;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      min-height: 38px;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--blue-glow);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      min-height: 34px;
+    }
+
+    .chip:hover {
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.16);
+    }
+
+    .chip.active {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .svg-stage {
+      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.7), rgba(11, 17, 32, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      display: block;
+    }
+
+    .band-selectors {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .band-col {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .band-col-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .color-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .color-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.45);
+      color: var(--text-main);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-align: left;
+      min-height: 32px;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .color-opt:hover {
+      background: rgba(51, 65, 85, 0.65);
+    }
+
+    .color-opt.selected {
+      border-color: #fff;
+      background: rgba(59, 130, 246, 0.25);
+      font-weight: 700;
+    }
+
+    .swatch-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .swatch-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .res-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .res-box.highlight-blue {
+      border-color: rgba(59, 130, 246, 0.45);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(15, 23, 42, 0.9));
+    }
+
+    .res-box.highlight-emerald {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(15, 23, 42, 0.9));
+    }
+
+    .res-box.highlight-amber {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.9));
+    }
+
+    .res-info {
+      min-width: 0;
+    }
+
+    .res-label {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .res-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .res-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .copy-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      color: #fff;
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.25);
+    }
+
+    .copy-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    .pair-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pair-item {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pair-item:first-child {
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .alert-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+    }
+
+    .alert-box.danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fecaca;
+    }
+
+    .alert-box.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+    }
+
+    .battery-visual {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .battery-body {
+      flex: 1;
+      height: 44px;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 4px;
+      background: rgba(15, 23, 42, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .battery-fill {
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--emerald), #34d399);
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .battery-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .battery-cap {
+      width: 8px;
+      height: 20px;
+      border-radius: 0 4px 4px 0;
+      background: var(--border-strong);
+    }
+
+    .two-col-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .app-shell {
+        padding: 10px 10px 36px;
+      }
+      nav.tabs {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .tab-btn {
+        font-size: 0.74rem;
+        padding: 7px 4px;
+        min-height: 48px;
+      }
+      .two-col-inputs {
+        grid-template-columns: 1fr;
+      }
+      .badge-offline {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h4l3-7 6 14 3-7h4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Справочник радиолюбителя и электрика</h1>
+          <p class="brand-sub">Автономный инженерный калькулятор • Офлайн</p>
+        </div>
+      </div>
+      <div class="badge-offline">● OFFLINE READY</div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Разделы калькулятора">
+      <button class="tab-btn active" data-tab="resistor" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24"><path d="M2 12h4l2-4 3 8 3-8 3 8 1-4h4"/></svg>
+        <span>Резисторы</span>
+      </button>
+      <button class="tab-btn" data-tab="divider" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M8 6h8v5H8zm0 7h8v5H8zm8-2h5"/></svg>
+        <span>Делитель</span>
+      </button>
+      <button class="tab-btn" data-tab="led" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        <span>Светодиоды</span>
+      </button>
+      <button class="tab-btn" data-tab="wire" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5m0 6v5M4 12h5m6 0h5"/></svg>
+        <span>Сечение</span>
+      </button>
+      <button class="tab-btn" data-tab="battery" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M6 11v2m4-2v2m4-2v2"/></svg>
+        <span>АКБ</span>
+      </button>
+      <button class="tab-btn" data-tab="cap" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24"><path d="M2 12h8M14 12h8M10 5v14M14 5v14"/></svg>
+        <span>Конденсатор</span>
+      </button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: РЕЗИСТОРЫ -->
+    <section id="panel-resistor" class="panel active" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Визуализация и обратный поиск</span>
+            <span class="tag" id="res-type-tag">Углеродный</span>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Количество цветовых полос</label>
+            <div class="seg-control" id="res-bands-seg">
+              <button type="button" class="seg-btn active" data-bands="4">4 полосы</button>
+              <button type="button" class="seg-btn" data-bands="5">5 полос</button>
+              <button type="button" class="seg-btn" data-bands="6">6 полос</button>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="resistor-svg" viewBox="0 0 420 130" aria-label="Схема цветовой маркировки резистора">
+              <line x1="10" y1="65" x2="95" y2="65" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+              <line x1="325" y1="65" x2="410" y2="65" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+              <path id="res-body" d="M95,38 Q95,28 110,28 L138,28 Q152,35 168,35 L252,35 Q268,35 282,28 L310,28 Q325,28 325,38 L325,92 Q325,102 310,102 L282,102 Q268,95 252,95 L168,95 Q152,95 138,102 L110,102 Q95,102 95,92 Z" fill="#e6cfa7" stroke="#b59b72" stroke-width="2"/>
+              <path d="M108,33 L312,33" stroke="rgba(255,255,255,0.35)" stroke-width="3" stroke-linecap="round"/>
+              <g id="svg-bands-layer"></g>
+            </svg>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="res-reverse-val">Обратный подбор полос по номиналу</label>
+            <div class="input-row">
+              <input type="number" id="res-reverse-val" step="any" min="0" placeholder="Например: 4.7" />
+              <select id="res-reverse-unit" class="unit-select">
+                <option value="1">Ом</option>
+                <option value="1000" selected>кОм</option>
+                <option value="1000000">МОм</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="results-grid" id="res-results"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Выбор цветов полос</span>
+            <span class="tag">Кликните цвет</span>
+          </div>
+          <div class="band-selectors" id="band-selectors"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: ДЕЛИТЕЛЬ НАПРЯЖЕНИЯ -->
+    <section id="panel-divider" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Параметры делителя</span>
+            <div class="seg-control" style="width: 210px;" id="div-mode-seg">
+              <button type="button" class="seg-btn active" data-mode="calc">Расчёт Vout</button>
+              <button type="button" class="seg-btn" data-mode="find">Подбор R1/R2</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="div-vin">Входное напряжение Vin (В)</label>
+            <input type="number" id="div-vin" step="any" min="0" value="12" />
+          </div>
+
+          <div id="div-inputs-calc">
+            <div class="form-group">
+              <label class="field-label" for="div-r1">Верхний резистор R1</label>
+              <div class="input-row">
+                <input type="number" id="div-r1" step="any" min="0" value="10" />
+                <select id="div-r1-unit" class="unit-select">
+                  <option value="1">Ом</option>
+                  <option value="1000" selected>кОм</option>
+                  <option value="1000000">МОм</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="div-r2">Нижний резистор R2</label>
+              <div class="input-row">
+                <input type="number" id="div-r2" step="any" min="0" value="4.7" />
+                <select id="div-r2-unit" class="unit-select">
+                  <option value="1">Ом</option>
+                  <option value="1000" selected>кОм</option>
+                  <option value="1000000">МОм</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="div-inputs-find" style="display:none;">
+            <div class="form-group">
+              <label class="field-label" for="div-vtarget">Желаемое выходное напряжение Vout (В)</label>
+              <input type="number" id="div-vtarget" step="any" min="0" value="3.3" />
+            </div>
+            <div class="form-group">
+              <label class="field-label">Ряд стандартных номиналов</label>
+              <div class="seg-control" id="div-series-seg">
+                <button type="button" class="seg-btn" data-series="E12">Ряд E12 (±10%)</button>
+                <button type="button" class="seg-btn active" data-series="E24">Ряд E24 (±5%)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Схема и результаты</span></div>
+          <div class="svg-stage">
+            <svg viewBox="0 0 340 230" aria-label="Схема резистивного делителя напряжения">
+              <circle cx="130" cy="24" r="5" fill="#3b82f6"/>
+              <text x="144" y="29" fill="#60a5fa" font-family="monospace" font-size="14" font-weight="bold" id="svg-div-vin">Vin = 12 В</text>
+              <line x1="130" y1="29" x2="130" y2="52" stroke="#94a3b8" stroke-width="2.5"/>
+              <rect x="116" y="52" width="28" height="54" rx="4" fill="#1e293b" stroke="#3b82f6" stroke-width="2.5"/>
+              <text x="154" y="76" fill="#f1f5f9" font-family="sans-serif" font-size="13" font-weight="bold">R1</text>
+              <text x="154" y="94" fill="#93c5fd" font-family="monospace" font-size="13" id="svg-div-r1">10 кОм</text>
+              <line x1="130" y1="106" x2="130" y2="134" stroke="#94a3b8" stroke-width="2.5"/>
+              <circle cx="130" cy="120" r="4.5" fill="#10b981"/>
+              <line x1="130" y1="120" x2="215" y2="120" stroke="#10b981" stroke-width="2.5"/>
+              <circle cx="215" cy="120" r="5" fill="#10b981"/>
+              <text x="226" y="125" fill="#34d399" font-family="monospace" font-size="14" font-weight="bold" id="svg-div-vout">Vout = 3.84 В</text>
+              <rect x="116" y="134" width="28" height="54" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+              <text x="154" y="158" fill="#f1f5f9" font-family="sans-serif" font-size="13" font-weight="bold">R2</text>
+              <text x="154" y="176" fill="#fcd34d" font-family="monospace" font-size="13" id="svg-div-r2">4.7 кОм</text>
+              <line x1="130" y1="188" x2="130" y2="208" stroke="#94a3b8" stroke-width="2.5"/>
+              <line x1="112" y1="208" x2="148" y2="208" stroke="#94a3b8" stroke-width="2.5"/>
+              <line x1="119" y1="214" x2="141" y2="214" stroke="#94a3b8" stroke-width="2.5"/>
+              <line x1="125" y1="220" x2="135" y2="220" stroke="#94a3b8" stroke-width="2.5"/>
+              <text x="154" y="214" fill="#94a3b8" font-family="monospace" font-size="12">GND (0 В)</text>
+            </svg>
+          </div>
+          <div id="div-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: СВЕТОДИОДЫ -->
+    <section id="panel-led" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Параметры светодиодной цепи</span></div>
+
+          <div class="form-group">
+            <label class="field-label" for="led-vcc">Напряжение питания Vпит (В)</label>
+            <input type="number" id="led-vcc" step="any" min="0" value="12" />
+            <div class="chips" id="led-vcc-presets">
+              <button type="button" class="chip" data-vcc="3.3">3.3 В</button>
+              <button type="button" class="chip" data-vcc="5">5 В</button>
+              <button type="button" class="chip" data-vcc="9">9 В</button>
+              <button type="button" class="chip" data-vcc="12">12 В</button>
+              <button type="button" class="chip" data-vcc="24">24 В</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="led-vf">Прямое падение напряжения Vf одного диода (В)</label>
+            <input type="number" id="led-vf" step="any" min="0" value="3.2" />
+            <div class="chips" id="led-presets">
+              <button type="button" class="chip" data-vf="1.5">ИК 1.5 В</button>
+              <button type="button" class="chip" data-vf="2.0">Красный 2.0 В</button>
+              <button type="button" class="chip" data-vf="2.1">Жёлтый 2.1 В</button>
+              <button type="button" class="chip" data-vf="2.2">Зелёный 2.2 В</button>
+              <button type="button" class="chip active" data-vf="3.2">Синий/Белый 3.2 В</button>
+            </div>
+          </div>
+
+          <div class="two-col-inputs form-group">
+            <div>
+              <label class="field-label" for="led-if">Ток одного диода (мА)</label>
+              <input type="number" id="led-if" step="any" min="0" value="20" />
+            </div>
+            <div>
+              <label class="field-label" for="led-count">Количество диодов (шт)</label>
+              <input type="number" id="led-count" step="1" min="1" max="100" value="3" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Схема соединения диодов</label>
+            <div class="seg-control" id="led-conn-seg">
+              <button type="button" class="seg-btn active" data-conn="series">Последовательно</button>
+              <button type="button" class="seg-btn" data-conn="parallel">Параллельно (1 общий R)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Схема подключения и расчёт</span></div>
+          <div class="svg-stage">
+            <svg id="led-svg" viewBox="0 0 380 140" aria-label="Схема подключения светодиодов"></svg>
+          </div>
+          <div id="led-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: СЕЧЕНИЕ ПРОВОДА -->
+    <section id="panel-wire" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Параметры линии электропитания</span></div>
+
+          <div class="two-col-inputs form-group">
+            <div>
+              <label class="field-label">Материал жилы</label>
+              <div class="seg-control" id="wire-mat-seg">
+                <button type="button" class="seg-btn active" data-mat="cu">Медь (Cu)</button>
+                <button type="button" class="seg-btn" data-mat="al">Алюминий (Al)</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Способ прокладки</label>
+              <div class="seg-control" id="wire-lay-seg">
+                <button type="button" class="seg-btn active" data-lay="open">Открыто</button>
+                <button type="button" class="seg-btn" data-lay="pipe">В трубе/коробе</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Тип сети</label>
+            <div class="seg-control" id="wire-net-seg">
+              <button type="button" class="seg-btn" data-net="dc">DC (Постоянный)</button>
+              <button type="button" class="seg-btn active" data-net="ac1">1-фазная (230 В)</button>
+              <button type="button" class="seg-btn" data-net="ac3">3-фазная (400 В)</button>
+            </div>
+          </div>
+
+          <div class="two-col-inputs form-group">
+            <div>
+              <label class="field-label" for="wire-v">Напряжение сети (В)</label>
+              <input type="number" id="wire-v" step="any" min="0" value="230" />
+            </div>
+            <div>
+              <label class="field-label" for="wire-len">Длина линии в одну сторону (м)</label>
+              <input type="number" id="wire-len" step="any" min="0" value="25" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="wire-load">Нагрузка (Мощность или Ток)</label>
+            <div class="input-row">
+              <input type="number" id="wire-load" step="any" min="0" value="3.5" />
+              <select id="wire-load-unit" class="unit-select" style="width: 110px;">
+                <option value="w">Вт (W)</option>
+                <option value="kw" selected>кВт (kW)</option>
+                <option value="a">Ампер (А)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Рекомендация по кабелю и автомату</span></div>
+          <div id="wire-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 5: АККУМУЛЯТОР -->
+    <section id="panel-battery" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Параметры аккумулятора и нагрузки</span></div>
+
+          <div class="form-group">
+            <label class="field-label">Единица измерения ёмкости АКБ</label>
+            <div class="seg-control" id="bat-cap-type-seg">
+              <button type="button" class="seg-btn active" data-captype="mah">мА·ч (mAh) + Вольты</button>
+              <button type="button" class="seg-btn" data-captype="wh">Вт·ч (Wh)</button>
+            </div>
+          </div>
+
+          <div id="bat-mah-group" class="two-col-inputs form-group">
+            <div>
+              <label class="field-label" for="bat-mah">Ёмкость (мА·ч)</label>
+              <input type="number" id="bat-mah" step="any" min="0" value="5000" />
+            </div>
+            <div>
+              <label class="field-label" for="bat-v">Номинальное U АКБ (В)</label>
+              <input type="number" id="bat-v" step="any" min="0" value="3.7" />
+              <div class="chips" id="bat-v-presets">
+                <button type="button" class="chip" data-bv="3.7">3.7 В Li-Ion</button>
+                <button type="button" class="chip" data-bv="12">12 В AGM</button>
+                <button type="button" class="chip" data-bv="24">24 В</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="bat-wh-group" class="form-group" style="display:none;">
+            <label class="field-label" for="bat-wh">Энергоёмкость батареи (Вт·ч)</label>
+            <input type="number" id="bat-wh" step="any" min="0" value="100" />
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="bat-load">Средняя нагрузка</label>
+            <div class="input-row">
+              <input type="number" id="bat-load" step="any" min="0" value="250" />
+              <select id="bat-load-unit" class="unit-select" style="width: 115px;">
+                <option value="ma" selected>Ток (мА)</option>
+                <option value="a">Ток (А)</option>
+                <option value="w">Мощн. (Вт)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col-inputs form-group">
+            <div>
+              <label class="field-label" for="bat-eff">КПД преобразователя (%)</label>
+              <input type="number" id="bat-eff" step="any" min="1" max="100" value="85" />
+              <div class="chips" id="bat-eff-presets">
+                <button type="button" class="chip" data-eff="100">100% Прямо</button>
+                <button type="button" class="chip" data-eff="90">90% DC-DC</button>
+                <button type="button" class="chip" data-eff="75">75% Линейн.</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="bat-dod">Глубина разряда DoD (%)</label>
+              <input type="number" id="bat-dod" step="any" min="1" max="100" value="80" />
+              <div class="chips" id="bat-dod-presets">
+                <button type="button" class="chip" data-dod="80">80% Li-Ion</button>
+                <button type="button" class="chip" data-dod="50">50% AGM</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Расчётное время автономной работы</span></div>
+          <div class="battery-visual">
+            <div class="battery-body">
+              <div class="battery-fill" id="bat-fill-bar" style="width: 80%;"></div>
+              <div class="battery-text" id="bat-fill-text">Полезная ёмкость: 80%</div>
+            </div>
+            <div class="battery-cap"></div>
+          </div>
+          <div id="bat-results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 6: МАРКИРОВКА КОНДЕНСАТОРОВ -->
+    <section id="panel-cap" class="panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Декодер маркировки конденсатора</span>
+            <span class="tag">пФ / нФ / мкФ</span>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="cap-code">Код на корпусе (например: 104, 472, 1003, 4n7, 2u2, R47)</label>
+            <input type="text" id="cap-code" value="104" maxlength="8" placeholder="104" style="text-transform: uppercase; font-size: 1.15rem;" />
+            <div class="chips" id="cap-presets">
+              <button type="button" class="chip" data-ccode="220">220 (22 пФ)</button>
+              <button type="button" class="chip" data-ccode="102">102 (1 нФ)</button>
+              <button type="button" class="chip active" data-ccode="104">104 (100 нФ)</button>
+              <button type="button" class="chip" data-ccode="474">474 (470 нФ)</button>
+              <button type="button" class="chip" data-ccode="105">105 (1 мкФ)</button>
+              <button type="button" class="chip" data-ccode="1003">1003 (100 нФ SMD)</button>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg viewBox="0 0 320 130" aria-label="Схема керамического конденсатора">
+              <line x1="125" y1="82" x2="125" y2="122" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+              <line x1="195" y1="82" x2="195" y2="122" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+              <rect x="92" y="16" width="136" height="72" rx="28" fill="#d97706" stroke="#f59e0b" stroke-width="2.5"/>
+              <path d="M114,24 L206,24" stroke="rgba(255,255,255,0.35)" stroke-width="3" stroke-linecap="round"/>
+              <text x="160" y="60" text-anchor="middle" fill="#18181b" font-family="monospace" font-size="24" font-weight="bold" id="svg-cap-text">104</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Результат расшифровки</span></div>
+          <div id="cap-results"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Скопировано в буфер обмена</div>
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'electro_pocket_ref_v2';
+
+      const E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+      const E24 = [
+        1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0,
+        3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1
+      ];
+
+      const RES_COLORS = [
+        { id: 'black',  name: 'Чёрный',     hex: '#18181b', digit: 0, mult: 1,         tol: null,  tcr: 250 },
+        { id: 'brown',  name: 'Коричневый', hex: '#78350f', digit: 1, mult: 10,        tol: 1,     tcr: 100 },
+        { id: 'red',    name: 'Красный',    hex: '#dc2626', digit: 2, mult: 100,       tol: 2,     tcr: 50  },
+        { id: 'orange', name: 'Оранжевый',  hex: '#f97316', digit: 3, mult: 1000,      tol: null,  tcr: 15  },
+        { id: 'yellow', name: 'Жёлтый',     hex: '#eab308', digit: 4, mult: 10000,     tol: null,  tcr: 25  },
+        { id: 'green',  name: 'Зелёный',    hex: '#16a34a', digit: 5, mult: 100000,    tol: 0.5,   tcr: 20  },
+        { id: 'blue',   name: 'Синий',      hex: '#2563eb', digit: 6, mult: 1000000,   tol: 0.25,  tcr: 10  },
+        { id: 'violet', name: 'Фиолетовый', hex: '#7c3aed', digit: 7, mult: 10000000,  tol: 0.1,   tcr: 5   },
+        { id: 'grey',   name: 'Серый',      hex: '#64748b', digit: 8, mult: 100000000, tol: 0.05,  tcr: 1   },
+        { id: 'white',  name: 'Белый',      hex: '#f8fafc', digit: 9, mult: 1000000000,tol: null,  tcr: null},
+        { id: 'gold',   name: 'Золотой',    hex: '#d97706', digit: null, mult: 0.1,    tol: 5,     tcr: null},
+        { id: 'silver', name: 'Серебряный', hex: '#cbd5e1', digit: null, mult: 0.01,   tol: 10,    tcr: null}
+      ];
+
+      const DEFAULT_STATE = {
+        activeTab: 'resistor',
+        res: {
+          bands: 4,
+          d1: 'yellow',
+          d2: 'violet',
+          d3: 'black',
+          mult: 'red',
+          tol: 'gold',
+          tcr: 'brown'
+        },
+        div: {
+          mode: 'calc',
+          vin: 12,
+          r1: 10,
+          r1Unit: 1000,
+          r2: 4.7,
+          r2Unit: 1000,
+          vtarget: 3.3,
+          series: 'E24'
+        },
+        led: {
+          vcc: 12,
+          vf: 3.2,
+          ifMa: 20,
+          count: 3,
+          conn: 'series'
+        },
+        wire: {
+          mat: 'cu',
+          lay: 'open',
+          net: 'ac1',
+          v: 230,
+          len: 25,
+          load: 3.5,
+          loadUnit: 'kw'
+        },
+        bat: {
+          capType: 'mah',
+          mah: 5000,
+          v: 3.7,
+          wh: 100,
+          load: 250,
+          loadUnit: 'ma',
+          eff: 85,
+          dod: 80
+        },
+        capCode: '104'
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            activeTab: parsed.activeTab || DEFAULT_STATE.activeTab,
+            res: Object.assign({}, DEFAULT_STATE.res, parsed.res || {}),
+            div: Object.assign({}, DEFAULT_STATE.div, parsed.div || {}),
+            led: Object.assign({}, DEFAULT_STATE.led, parsed.led || {}),
+            wire: Object.assign({}, DEFAULT_STATE.wire, parsed.wire || {}),
+            bat: Object.assign({}, DEFAULT_STATE.bat, parsed.bat || {}),
+            capCode: parsed.capCode || DEFAULT_STATE.capCode
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      const state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      /* Утилиты форматирования и UI */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Скопировано: ' + text)).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Скопировано: ' + text);
+        } catch (e) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function num(val, fallback = 0) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) && n >= 0 ? n : fallback;
+      }
+
+      function fmtNum(n, digits = 3) {
+        if (!Number.isFinite(n)) return '—';
+        if (n === 0) return '0';
+        const abs = Math.abs(n);
+        if (abs >= 1000) return n.toFixed(1).replace(/\.0$/, '');
+        if (abs >= 100) return n.toFixed(2).replace(/\.?0+$/, '');
+        return parseFloat(n.toFixed(digits)).toString();
+      }
+
+      function formatOhms(ohms) {
+        if (!Number.isFinite(ohms) || ohms < 0) return '—';
+        if (ohms >= 1e6) return fmtNum(ohms / 1e6, 3) + ' МОм';
+        if (ohms >= 1e3) return fmtNum(ohms / 1e3, 3) + ' кОм';
+        return fmtNum(ohms, 3) + ' Ом';
+      }
+
+      function formatMult(m) {
+        if (m >= 1e9) return '×1 ГОм';
+        if (m >= 1e6) return '×' + (m / 1e6) + ' МОм';
+        if (m >= 1e3) return '×' + (m / 1e3) + ' кОм';
+        return '×' + m + ' Ом';
+      }
+
+      function nearestSeries(value, seriesArr) {
+        if (!Number.isFinite(value) || value <= 0) return 0;
+        const exp = Math.floor(Math.log10(value));
+        const pow = Math.pow(10, exp);
+        let best = seriesArr[0] * pow;
+        let minRel = Infinity;
+        for (let e = exp - 1; e <= exp + 1; e++) {
+          const p = Math.pow(10, e);
+          for (const base of seriesArr) {
+            const candidate = base * p;
+            const rel = Math.abs(candidate - value) / value;
+            if (rel < minRel) {
+              minRel = rel;
+              best = candidate;
+            }
+          }
+        }
+        return best;
+      }
+
+      function nextSeriesUp(value, seriesArr) {
+        if (!Number.isFinite(value) || value <= 0) return seriesArr[0];
+        const exp = Math.floor(Math.log10(value));
+        for (let e = exp - 1; e <= exp + 1; e++) {
+          const p = Math.pow(10, e);
+          for (const base of seriesArr) {
+            const candidate = base * p;
+            if (candidate >= value * 0.999) return candidate;
+          }
+        }
+        return value;
+      }
+
+      function resultCardHTML(label, value, sub = '', variant = '') {
+        const cls = variant ? 'res-box highlight-' + variant : 'res-box';
+        const safeCopy = String(value).replace(/"/g, '&quot;');
+        return `
+          <div class="${cls}">
+            <div class="res-info">
+              <div class="res-label">${label}</div>
+              <div class="res-val">${value}</div>
+              ${sub ? `<div class="res-sub">${sub}</div>` : ''}
+            </div>
+            <button type="button" class="copy-btn" data-copy="${safeCopy}" title="Скопировать результат" aria-label="Скопировать ${label}">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        `;
+      }
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy]');
+        if (btn) copyText(btn.getAttribute('data-copy'));
+      });
+
+      /* Навигация по вкладкам */
+      function setActiveTab(tabId) {
+        state.activeTab = tabId;
+        saveState();
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isMatch = btn.dataset.tab === tabId;
+          btn.classList.toggle('active', isMatch);
+          btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        document.querySelectorAll('.panel').forEach(panel => {
+          panel.classList.toggle('active', panel.id === 'panel-' + tabId);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      /* =========================================================
+         МОДУЛЬ 1: ЦВЕТОВАЯ МАРКИРОВКА РЕЗИСТОРОВ
+         ========================================================= */
+      function getColorObj(id) {
+        return RES_COLORS.find(c => c.id === id) || RES_COLORS[0];
+      }
+
+      function renderResistorSelectors() {
+        const container = document.getElementById('band-selectors');
+        const b = state.res.bands;
+
+        const cols = [];
+        cols.push({ key: 'd1', title: '1-я цифра', items: RES_COLORS.filter(c => c.digit !== null && c.digit > 0), valFn: c => c.digit });
+        cols.push({ key: 'd2', title: '2-я цифра', items: RES_COLORS.filter(c => c.digit !== null), valFn: c => c.digit });
+        if (b >= 5) {
+          cols.push({ key: 'd3', title: '3-я цифра', items: RES_COLORS.filter(c => c.digit !== null), valFn: c => c.digit });
+        }
+        cols.push({ key: 'mult', title: 'Множитель', items: RES_COLORS.filter(c => c.mult !== null), valFn: c => formatMult(c.mult) });
+        cols.push({ key: 'tol', title: 'Допуск', items: RES_COLORS.filter(c => c.tol !== null), valFn: c => '±' + c.tol + '%' });
+        if (b === 6) {
+          cols.push({ key: 'tcr', title: 'ТКС (ppm/K)', items: RES_COLORS.filter(c => c.tcr !== null), valFn: c => c.tcr });
+        }
+
+        container.innerHTML = cols.map(col => `
+          <div class="band-col">
+            <div class="band-col-title">${col.title}</div>
+            <div class="color-list">
+              ${col.items.map(item => `
+                <button type="button" class="color-opt ${state.res[col.key] === item.id ? 'selected' : ''}" data-band-key="${col.key}" data-color-id="${item.id}">
+                  <span class="swatch-left">
+                    <span class="swatch" style="background:${item.hex}"></span>
+                    <span>${item.name}</span>
+                  </span>
+                  <span class="swatch-val">${col.valFn(item)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('.color-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.res[btn.dataset.bandKey] = btn.dataset.colorId;
+            saveState();
+            renderResistorSelectors();
+            updateResistorCalc(true);
+          });
+        });
+      }
+
+      function updateResistorCalc(syncReverseInput = false) {
+        const b = state.res.bands;
+        document.querySelectorAll('#res-bands-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.dataset.bands, 10) === b);
+        });
+
+        const bodyEl = document.getElementById('res-body');
+        const tagEl = document.getElementById('res-type-tag');
+        if (b === 4) {
+          bodyEl.setAttribute('fill', '#e6cfa7');
+          bodyEl.setAttribute('stroke', '#b59b72');
+          tagEl.textContent = 'Углеродный (4 полосы)';
+        } else {
+          bodyEl.setAttribute('fill', '#60a5fa');
+          bodyEl.setAttribute('stroke', '#2563eb');
+          tagEl.textContent = b === 5 ? 'Металлоплёночный (5)' : 'Прецизионный (6)';
+        }
+
+        const c1 = getColorObj(state.res.d1);
+        const c2 = getColorObj(state.res.d2);
+        const c3 = getColorObj(state.res.d3);
+        const cm = getColorObj(state.res.mult);
+        const ct = getColorObj(state.res.tol);
+        const ctcr = getColorObj(state.res.tcr);
+
+        const baseDigits = b === 4
+          ? (c1.digit * 10 + c2.digit)
+          : (c1.digit * 100 + c2.digit * 10 + c3.digit);
+        const ohms = baseDigits * cm.mult;
+        const tolPct = ct.tol || 5;
+        const minOhms = ohms * (1 - tolPct / 100);
+        const maxOhms = ohms * (1 + tolPct / 100);
+        const e24Nearest = nearestSeries(ohms, E24);
+
+        const layer = document.getElementById('svg-bands-layer');
+        let bandConfigs = [];
+        if (b === 4) {
+          bandConfigs = [
+            { x: 122, y: 28, h: 74, color: c1.hex },
+            { x: 162, y: 35, h: 60, color: c2.hex },
+            { x: 202, y: 35, h: 60, color: cm.hex },
+            { x: 292, y: 28, h: 74, color: ct.hex }
+          ];
+        } else if (b === 5) {
+          bandConfigs = [
+            { x: 118, y: 28, h: 74, color: c1.hex },
+            { x: 155, y: 35, h: 60, color: c2.hex },
+            { x: 185, y: 35, h: 60, color: c3.hex },
+            { x: 215, y: 35, h: 60, color: cm.hex },
+            { x: 294, y: 28, h: 74, color: ct.hex }
+          ];
+        } else {
+          bandConfigs = [
+            { x: 115, y: 28, h: 74, color: c1.hex },
+            { x: 152, y: 35, h: 60, color: c2.hex },
+            { x: 178, y: 35, h: 60, color: c3.hex },
+            { x: 204, y: 35, h: 60, color: cm.hex },
+            { x: 242, y: 35, h: 60, color: ct.hex },
+            { x: 296, y: 28, h: 74, color: ctcr.hex }
+          ];
+        }
+
+        layer.innerHTML = bandConfigs.map(bc =>
+          `<rect x="${bc.x}" y="${bc.y}" width="13" height="${bc.h}" rx="2" fill="${bc.color}" stroke="rgba(0,0,0,0.35)" stroke-width="1"/>`
+        ).join('');
+
+        const formattedMain = `${formatOhms(ohms)} ±${tolPct}%`;
+        const extraTcr = b === 6 ? ` • ТКС ${ctcr.tcr} ppm/K` : '';
+
+        document.getElementById('res-results').innerHTML =
+          resultCardHTML('Номинальное сопротивление', formattedMain, `Допустимый диапазон: ${formatOhms(minOhms)} — ${formatOhms(maxOhms)}${extraTcr}`, 'blue') +
+          resultCardHTML('Ближайший стандартный номинал (ряд E24)', formatOhms(e24Nearest), Math.abs(e24Nearest - ohms) < 1e-6 ? 'Точное совпадение со стандартом E24' : `Отклонение от E24: ${fmtNum(((ohms - e24Nearest) / e24Nearest) * 100, 2)}%`);
+
+        if (syncReverseInput) {
+          const revInput = document.getElementById('res-reverse-val');
+          const revUnit = document.getElementById('res-reverse-unit');
+          if (ohms >= 1e6) {
+            revUnit.value = '1000000';
+            revInput.value = fmtNum(ohms / 1e6, 4);
+          } else if (ohms >= 1e3) {
+            revUnit.value = '1000';
+            revInput.value = fmtNum(ohms / 1e3, 4);
+          } else {
+            revUnit.value = '1';
+            revInput.value = fmtNum(ohms, 4);
+          }
+        }
+      }
+
+      function applyReverseResistor(targetOhms) {
+        if (!Number.isFinite(targetOhms) || targetOhms <= 0) return;
+        const b = state.res.bands;
+        const sigDigits = b === 4 ? 2 : 3;
+        const exp = Math.floor(Math.log10(targetOhms));
+        const shift = exp - (sigDigits - 1);
+        let mantissa = Math.round(targetOhms / Math.pow(10, shift));
+        let realShift = shift;
+
+        const maxMantissa = b === 4 ? 99 : 999;
+        const minMantissa = b === 4 ? 10 : 100;
+        if (mantissa > maxMantissa) {
+          mantissa = Math.round(mantissa / 10);
+          realShift += 1;
+        }
+        if (mantissa < minMantissa) {
+          mantissa *= 10;
+          realShift -= 1;
+        }
+
+        const multVal = Math.pow(10, realShift);
+        const multColors = RES_COLORS.filter(c => c.mult !== null);
+        let bestMult = multColors[0];
+        let minDiff = Infinity;
+        for (const mc of multColors) {
+          const diff = Math.abs(Math.log10(mc.mult) - Math.log10(multVal));
+          if (diff < minDiff) {
+            minDiff = diff;
+            bestMult = mc;
+          }
+        }
+
+        const digitsStr = String(mantissa).padStart(sigDigits, '0');
+        const d1Obj = RES_COLORS.find(c => c.digit === parseInt(digitsStr[0], 10));
+        const d2Obj = RES_COLORS.find(c => c.digit === parseInt(digitsStr[1], 10));
+        if (d1Obj) state.res.d1 = d1Obj.id;
+        if (d2Obj) state.res.d2 = d2Obj.id;
+        if (b >= 5) {
+          const d3Obj = RES_COLORS.find(c => c.digit === parseInt(digitsStr[2], 10));
+          if (d3Obj) state.res.d3 = d3Obj.id;
+        }
+        state.res.mult = bestMult.id;
+        saveState();
+        renderResistorSelectors();
+        updateResistorCalc(false);
+      }
+
+      document.querySelectorAll('#res-bands-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.res.bands = parseInt(btn.dataset.bands, 10);
+          if (state.res.bands >= 5 && state.res.tol === 'gold') state.res.tol = 'brown';
+          if (state.res.bands === 4 && state.res.tol === 'brown') state.res.tol = 'gold';
+          saveState();
+          renderResistorSelectors();
+          updateResistorCalc(true);
+        });
+      });
+
+      function onReverseInput() {
+        const val = num(document.getElementById('res-reverse-val').value, 0);
+        const mult = num(document.getElementById('res-reverse-unit').value, 1);
+        if (val > 0) applyReverseResistor(val * mult);
+      }
+      document.getElementById('res-reverse-val').addEventListener('input', onReverseInput);
+      document.getElementById('res-reverse-unit').addEventListener('change', onReverseInput);
+
+      /* =========================================================
+         МОДУЛЬ 2: ДЕЛИТЕЛЬ НАПРЯЖЕНИЯ
+         ========================================================= */
+      function updateDivider() {
+        const d = state.div;
+        document.querySelectorAll('#div-mode-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === d.mode);
+        });
+        document.getElementById('div-inputs-calc').style.display = d.mode === 'calc' ? 'block' : 'none';
+        document.getElementById('div-inputs-find').style.display = d.mode === 'find' ? 'block' : 'none';
+
+        document.querySelectorAll('#div-series-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.series === d.series);
+        });
+
+        const vin = num(d.vin, 0);
+        document.getElementById('svg-div-vin').textContent = `Vin = ${fmtNum(vin, 2)} В`;
+        const resContainer = document.getElementById('div-results');
+
+        if (d.mode === 'calc') {
+          const r1 = num(d.r1, 0) * num(d.r1Unit, 1);
+          const r2 = num(d.r2, 0) * num(d.r2Unit, 1);
+          document.getElementById('svg-div-r1').textContent = formatOhms(r1);
+          document.getElementById('svg-div-r2').textContent = formatOhms(r2);
+
+          if (r1 + r2 <= 0) {
+            document.getElementById('svg-div-vout').textContent = 'Vout = —';
+            resContainer.innerHTML = `<div class="alert-box danger">Введите ненулевые значения сопротивлений R1 и R2.</div>`;
+            return;
+          }
+
+          const ratio = r2 / (r1 + r2);
+          const vout = vin * ratio;
+          const currentMa = (vin / (r1 + r2)) * 1000;
+          const iAmps = currentMa / 1000;
+          const p1Mw = iAmps * iAmps * r1 * 1000;
+          const p2Mw = iAmps * iAmps * r2 * 1000;
+
+          document.getElementById('svg-div-vout').textContent = `Vout = ${fmtNum(vout, 3)} В`;
+
+          resContainer.innerHTML = `<div class="results-grid">
+            ${resultCardHTML('Выходное напряжение Vout', fmtNum(vout, 4) + ' В', `Коэффициент деления: ${fmtNum(ratio, 4)} (1 : ${ratio > 0 ? fmtNum(1 / ratio, 2) : '∞'})`, 'emerald')}
+            ${resultCardHTML('Ток холостого хода через делитель', fmtNum(currentMa, 3) + ' мА', `Общее сопротивление R1 + R2 = ${formatOhms(r1 + r2)}`)}
+            ${resultCardHTML('Рассеиваемая мощность (R1 / R2)', `${fmtNum(p1Mw, 2)} мВт / ${fmtNum(p2Mw, 2)} мВт`, `Рекомендуемый корпус: от ${Math.max(p1Mw, p2Mw) > 125 ? '0.25 Вт' : '0.125 Вт'}`)}
+          </div>`;
+        } else {
+          const vtarget = num(d.vtarget, 0);
+          if (vin <= 0 || vtarget <= 0 || vtarget >= vin) {
+            document.getElementById('svg-div-r1').textContent = 'R1 = ?';
+            document.getElementById('svg-div-r2').textContent = 'R2 = ?';
+            document.getElementById('svg-div-vout').textContent = `Цель = ${fmtNum(vtarget, 2)} В`;
+            resContainer.innerHTML = `<div class="alert-box danger">Для делителя необходимо, чтобы 0 &lt; Vout &lt; Vin.</div>`;
+            return;
+          }
+
+          const series = d.series === 'E12' ? E12 : E24;
+          const candidates = [];
+          for (const exp of [2, 3, 4]) {
+            const mult = Math.pow(10, exp);
+            for (const base of series) candidates.push(base * mult);
+          }
+
+          const pairs = [];
+          for (const r1 of candidates) {
+            for (const r2 of candidates) {
+              const vReal = vin * (r2 / (r1 + r2));
+              const errPct = ((vReal - vtarget) / vtarget) * 100;
+              pairs.push({ r1, r2, vReal, absErr: Math.abs(errPct), errPct });
+            }
+          }
+
+          pairs.sort((a, b) => a.absErr - b.absErr || Math.abs((a.r1 + a.r2) - 15000) - Math.abs((b.r1 + b.r2) - 15000));
+
+          const uniqueTop = [];
+          const seenRatios = new Set();
+          for (const p of pairs) {
+            const key = (p.r1 / p.r2).toFixed(5);
+            if (!seenRatios.has(key)) {
+              seenRatios.add(key);
+              uniqueTop.push(p);
+              if (uniqueTop.length === 3) break;
+            }
+          }
+
+          const best = uniqueTop[0];
+          document.getElementById('svg-div-r1').textContent = formatOhms(best.r1);
+          document.getElementById('svg-div-r2').textContent = formatOhms(best.r2);
+          document.getElementById('svg-div-vout').textContent = `Vout = ${fmtNum(best.vReal, 3)} В`;
+
+          resContainer.innerHTML = `<div class="pair-list">
+            ${uniqueTop.map((p, idx) => {
+              const copyStr = `R1=${formatOhms(p.r1)}, R2=${formatOhms(p.r2)} -> Vout=${fmtNum(p.vReal, 3)}В`;
+              const sign = p.errPct >= 0 ? '+' : '';
+              return `
+                <div class="pair-item">
+                  <div class="res-info">
+                    <div class="res-label">${idx === 0 ? '★ Лучшая пара' : `Вариант #${idx + 1}`} (${d.series})</div>
+                    <div class="res-val" style="font-size:1.05rem;">R1: ${formatOhms(p.r1)} &nbsp;|&nbsp; R2: ${formatOhms(p.r2)}</div>
+                    <div class="res-sub">Реальное Vout: <b>${fmtNum(p.vReal, 4)} В</b> (отклонение ${sign}${fmtNum(p.errPct, 2)}%)</div>
+                  </div>
+                  <button type="button" class="copy-btn" data-copy="${copyStr}" title="Скопировать пару">
+                    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>`;
+        }
+      }
+
+      document.querySelectorAll('#div-mode-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.div.mode = btn.dataset.mode;
+          saveState();
+          updateDivider();
+        });
+      });
+
+      document.querySelectorAll('#div-series-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.div.series = btn.dataset.series;
+          saveState();
+          updateDivider();
+        });
+      });
+
+      ['div-vin', 'div-r1', 'div-r1-unit', 'div-r2', 'div-r2-unit', 'div-vtarget'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.div.vin = document.getElementById('div-vin').value;
+          state.div.r1 = document.getElementById('div-r1').value;
+          state.div.r1Unit = document.getElementById('div-r1-unit').value;
+          state.div.r2 = document.getElementById('div-r2').value;
+          state.div.r2Unit = document.getElementById('div-r2-unit').value;
+          state.div.vtarget = document.getElementById('div-vtarget').value;
+          saveState();
+          updateDivider();
+        });
+      });
+      /* =========================================================
+         МОДУЛЬ 3: ГАСЯЩИЙ РЕЗИСТОР ДЛЯ СВЕТОДИОДОВ
+         ========================================================= */
+      function renderLedSvg(vcc, rText, count, conn) {
+        const svg = document.getElementById('led-svg');
+        const showCount = Math.min(count, 4);
+        let diodesSvg = '';
+
+        if (conn === 'series') {
+          const startX = 165;
+          const step = 42;
+          for (let i = 0; i < showCount; i++) {
+            const x = startX + i * step;
+            diodesSvg += `
+              <polygon points="${x},58 ${x},82 ${x + 20},70" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
+              <line x1="${x + 20}" y1="58" x2="${x + 20}" y2="82" stroke="#fbbf24" stroke-width="2.5"/>
+              <path d="M${x + 8},50 L${x + 15},42 M${x + 15},52 L${x + 22},44" stroke="#fde68a" stroke-width="1.5"/>
+            `;
+            if (i < showCount - 1) {
+              diodesSvg += `<line x1="${x + 20}" y1="70" x2="${x + step}" y2="70" stroke="#94a3b8" stroke-width="2"/>`;
+            }
+          }
+          const endX = startX + (showCount - 1) * step + 20;
+          svg.innerHTML = `
+            <circle cx="24" cy="70" r="5" fill="#3b82f6"/>
+            <text x="12" y="54" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="bold">+${fmtNum(vcc, 1)}В</text>
+            <line x1="29" y1="70" x2="65" y2="70" stroke="#94a3b8" stroke-width="2.5"/>
+            <rect x="65" y="57" width="60" height="26" rx="4" fill="#1e293b" stroke="#3b82f6" stroke-width="2.5"/>
+            <text x="95" y="48" text-anchor="middle" fill="#93c5fd" font-family="monospace" font-size="12" font-weight="bold">${rText}</text>
+            <line x1="125" y1="70" x2="${startX}" y2="70" stroke="#94a3b8" stroke-width="2.5"/>
+            ${diodesSvg}
+            ${count > 4 ? `<text x="${endX + 8}" y="52" fill="#94a3b8" font-family="monospace" font-size="11">×${count}</text>` : ''}
+            <line x1="${endX}" y1="70" x2="352" y2="70" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="352" y1="54" x2="352" y2="86" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="358" y1="60" x2="358" y2="80" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="364" y1="66" x2="364" y2="74" stroke="#94a3b8" stroke-width="2.5"/>
+          `;
+        } else {
+          const rows = Math.min(count, 3);
+          const ys = rows === 1 ? [70] : rows === 2 ? [45, 95] : [32, 70, 108];
+          ys.forEach(y => {
+            diodesSvg += `
+              <line x1="175" y1="${y}" x2="215" y2="${y}" stroke="#94a3b8" stroke-width="2"/>
+              <polygon points="215,${y - 10} 215,${y + 10} 235,${y}" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5"/>
+              <line x1="235" y1="${y - 10}" x2="235" y2="${y + 10}" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="235" y1="${y}" x2="285" y2="${y}" stroke="#94a3b8" stroke-width="2"/>
+            `;
+          });
+          const topY = ys[0];
+          const botY = ys[ys.length - 1];
+          svg.innerHTML = `
+            <circle cx="24" cy="70" r="5" fill="#3b82f6"/>
+            <text x="12" y="54" fill="#60a5fa" font-family="monospace" font-size="12" font-weight="bold">+${fmtNum(vcc, 1)}В</text>
+            <line x1="29" y1="70" x2="65" y2="70" stroke="#94a3b8" stroke-width="2.5"/>
+            <rect x="65" y="57" width="60" height="26" rx="4" fill="#1e293b" stroke="#3b82f6" stroke-width="2.5"/>
+            <text x="95" y="48" text-anchor="middle" fill="#93c5fd" font-family="monospace" font-size="12" font-weight="bold">${rText}</text>
+            <line x1="125" y1="70" x2="175" y2="70" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="175" y1="${topY}" x2="175" y2="${botY}" stroke="#94a3b8" stroke-width="2.5"/>
+            ${diodesSvg}
+            <line x1="285" y1="${topY}" x2="285" y2="${botY}" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="285" y1="70" x2="345" y2="70" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="345" y1="54" x2="345" y2="86" stroke="#94a3b8" stroke-width="2.5"/>
+            <line x1="351" y1="60" x2="351" y2="80" stroke="#94a3b8" stroke-width="2.5"/>
+            ${count > 3 ? `<text x="295" y="25" fill="#94a3b8" font-family="monospace" font-size="11">Всего: ${count} шт</text>` : ''}
+          `;
+        }
+      }
+
+      function updateLed() {
+        const l = state.led;
+        document.querySelectorAll('#led-conn-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.conn === l.conn);
+        });
+        document.querySelectorAll('#led-presets .chip').forEach(chip => {
+          chip.classList.toggle('active', Math.abs(parseFloat(chip.dataset.vf) - num(l.vf)) < 0.01);
+        });
+        document.querySelectorAll('#led-vcc-presets .chip').forEach(chip => {
+          chip.classList.toggle('active', Math.abs(parseFloat(chip.dataset.vcc) - num(l.vcc)) < 0.01);
+        });
+
+        const vcc = num(l.vcc, 0);
+        const vf = num(l.vf, 0);
+        const ifMa = num(l.ifMa, 0);
+        const count = Math.max(1, Math.round(num(l.count, 1)));
+        const out = document.getElementById('led-results');
+
+        const totalVf = l.conn === 'series' ? vf * count : vf;
+        const totalCurrentMa = l.conn === 'series' ? ifMa : ifMa * count;
+        const totalCurrentA = totalCurrentMa / 1000;
+
+        if (vcc <= 0 || totalCurrentA <= 0) {
+          renderLedSvg(vcc, 'R = ?', count, l.conn);
+          out.innerHTML = `<div class="alert-box danger">Укажите корректное напряжение питания и рабочий ток.</div>`;
+          return;
+        }
+
+        if (vcc <= totalVf) {
+          renderLedSvg(vcc, 'Недостат. U', count, l.conn);
+          out.innerHTML = `<div class="alert-box danger">Напряжения питания (${fmtNum(vcc, 2)} В) недостаточно для цепи с падением ${fmtNum(totalVf, 2)} В. Уменьшите число диодов в цепочке или повысьте Vпит.</div>`;
+          return;
+        }
+
+        const vDropR = vcc - totalVf;
+        const rExact = vDropR / totalCurrentA;
+        const rStd = nextSeriesUp(rExact, E24);
+        const realTotalMa = (vDropR / rStd) * 1000;
+        const realPerLedMa = l.conn === 'series' ? realTotalMa : realTotalMa / count;
+        const powerW = Math.pow(realTotalMa / 1000, 2) * rStd;
+
+        const ratings = [0.125, 0.25, 0.5, 1, 2, 5];
+        const recRating = ratings.find(r => r >= powerW * 1.6) || Math.ceil(powerW * 2);
+
+        renderLedSvg(vcc, formatOhms(rStd), count, l.conn);
+
+        let warnHtml = '';
+        if (l.conn === 'parallel' && count > 1) {
+          warnHtml = `<div class="alert-box">Совет: при параллельном соединении из-за разброса Vf один диод может забирать больший ток. Надёжнее ставить отдельный резистор на каждый диод.</div>`;
+        }
+
+        out.innerHTML = `<div class="results-grid">
+          ${resultCardHTML('Рекомендуемый резистор (ряд E24)', formatOhms(rStd), `Точный расчётный номинал: ${formatOhms(rExact)}`, 'emerald')}
+          ${resultCardHTML('Реальный ток через светодиод', `${fmtNum(realPerLedMa, 2)} мА`, `Общий ток цепи: ${fmtNum(realTotalMa, 2)} мА (падение на R: ${fmtNum(vDropR, 2)} В)`)}
+          ${resultCardHTML('Мощность резистора', `${fmtNum(powerW * 1000, 1)} мВт (${fmtNum(powerW, 3)} Вт)`, `Выбирайте корпус не ниже <b>${recRating} Вт</b> (с запасом по нагреву)`, powerW > 0.25 ? 'amber' : '')}
+        </div>${warnHtml}`;
+      }
+
+      document.querySelectorAll('#led-conn-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.led.conn = btn.dataset.conn;
+          saveState();
+          updateLed();
+        });
+      });
+
+      document.querySelectorAll('#led-presets .chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.led.vf = chip.dataset.vf;
+          document.getElementById('led-vf').value = chip.dataset.vf;
+          saveState();
+          updateLed();
+        });
+      });
+
+      document.querySelectorAll('#led-vcc-presets .chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.led.vcc = chip.dataset.vcc;
+          document.getElementById('led-vcc').value = chip.dataset.vcc;
+          saveState();
+          updateLed();
+        });
+      });
+
+      ['led-vcc', 'led-vf', 'led-if', 'led-count'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.led.vcc = document.getElementById('led-vcc').value;
+          state.led.vf = document.getElementById('led-vf').value;
+          state.led.ifMa = document.getElementById('led-if').value;
+          state.led.count = document.getElementById('led-count').value;
+          saveState();
+          updateLed();
+        });
+      });
+
+      /* =========================================================
+         МОДУЛЬ 4: СЕЧЕНИЕ ПРОВОДА И ПАДЕНИЕ НАПРЯЖЕНИЯ
+         ========================================================= */
+      const WIRE_SECTIONS = [0.5, 0.75, 1.0, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50];
+      const PUE_AMPACITY = {
+        cu_open: [11, 15, 17, 23, 30, 41, 50, 80, 100, 140, 170, 215],
+        cu_pipe: [9,  12, 14, 19, 25, 35, 42, 55, 75,  95,  120, 145],
+        al_open: [0,  0,  0,  0,  24, 32, 39, 60, 75,  105, 130, 165],
+        al_pipe: [0,  0,  0,  0,  20, 28, 34, 42, 60,  75,  95,  115]
+      };
+      const BREAKERS = [6, 10, 13, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125];
+
+      function updateWire() {
+        const w = state.wire;
+        document.querySelectorAll('#wire-mat-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mat === w.mat);
+        });
+        document.querySelectorAll('#wire-lay-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lay === w.lay);
+        });
+        document.querySelectorAll('#wire-net-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.net === w.net);
+        });
+
+        const v = num(w.v, 0);
+        const len = num(w.len, 0);
+        const load = num(w.load, 0);
+        const out = document.getElementById('wire-results');
+
+        if (v <= 0 || load <= 0) {
+          out.innerHTML = `<div class="alert-box danger">Введите напряжение сети и величину нагрузки больше нуля.</div>`;
+          return;
+        }
+
+        let currentA = 0;
+        let powerW = 0;
+        const sqrt3 = Math.sqrt(3);
+
+        if (w.loadUnit === 'a') {
+          currentA = load;
+          powerW = w.net === 'ac3' ? sqrt3 * v * currentA : v * currentA;
+        } else {
+          powerW = w.loadUnit === 'kw' ? load * 1000 : load;
+          currentA = w.net === 'ac3' ? powerW / (sqrt3 * v) : powerW / v;
+        }
+
+        const rho = w.mat === 'cu' ? 0.0175 : 0.028;
+        const tableKey = `${w.mat}_${w.lay}`;
+        const ampTable = PUE_AMPACITY[tableKey];
+        const maxDropPct = 5.0;
+
+        let chosenIdx = -1;
+        for (let i = 0; i < WIRE_SECTIONS.length; i++) {
+          const s = WIRE_SECTIONS[i];
+          const maxI = ampTable[i];
+          if (maxI < currentA) continue;
+          const vDrop = w.net === 'ac3'
+            ? (sqrt3 * currentA * rho * len) / s
+            : (2 * currentA * rho * len) / s;
+          const dropPct = (vDrop / v) * 100;
+          if (dropPct <= maxDropPct) {
+            chosenIdx = i;
+            break;
+          }
+        }
+
+        const fallbackIdx = WIRE_SECTIONS.length - 1;
+        const idx = chosenIdx !== -1 ? chosenIdx : fallbackIdx;
+        const sChosen = WIRE_SECTIONS[idx];
+        const maxIChosen = ampTable[idx];
+
+        const vDrop = w.net === 'ac3'
+          ? (sqrt3 * currentA * rho * len) / sChosen
+          : (2 * currentA * rho * len) / sChosen;
+        const dropPct = (vDrop / v) * 100;
+        const vEnd = Math.max(0, v - vDrop);
+
+        const recBreaker = BREAKERS.find(b => b >= currentA && b <= maxIChosen)
+          || BREAKERS.slice().reverse().find(b => b <= maxIChosen)
+          || BREAKERS[0];
+
+        let noteHtml = '';
+        if (chosenIdx === -1) {
+          noteHtml = `<div class="alert-box danger">Нагрузка или длина линии превышает возможности сечения 50 мм² в рамках просадки 5%. Рассмотрите более высокое напряжение или параллельные линии.</div>`;
+        } else if (w.mat === 'al' && sChosen < 16) {
+          noteHtml = `<div class="alert-box">Примечание: согласно ПУЭ, в жилых помещениях для стационарной проводки допускается алюминий сечением не менее 16 мм² (или медь от 1.5 мм²).</div>`;
+        } else {
+          noteHtml = `<div class="alert-box ok">Запас по длительному току: кабель выдерживает до <b>${maxIChosen} А</b> (рабочий ток ${fmtNum(currentA, 2)} А).</div>`;
+        }
+
+        out.innerHTML = `<div class="results-grid">
+          ${resultCardHTML('Минимальное сечение жилы', `${sChosen} мм²`, `${w.mat === 'cu' ? 'Медь (Cu)' : 'Алюминий (Al)'}, макс. длительный ток ${maxIChosen} А`, 'blue')}
+          ${resultCardHTML('Рабочий ток нагрузки', `${fmtNum(currentA, 2)} А`, `Активная мощность: ${powerW >= 1000 ? fmtNum(powerW / 1000, 2) + ' кВт' : fmtNum(powerW, 0) + ' Вт'}`)}
+          ${resultCardHTML('Падение напряжения на конце линии', `${fmtNum(vDrop, 2)} В (${fmtNum(dropPct, 2)}%)`, `Напряжение у потребителя: ${fmtNum(vEnd, 1)} В при длине ${len} м`, dropPct > 5 ? 'amber' : 'emerald')}
+          ${resultCardHTML('Рекомендуемый автомат защиты', `${recBreaker} А`, `Характеристика C (или B для бытовых розеток/света)`)}
+        </div>${noteHtml}`;
+      }
+
+      document.querySelectorAll('#wire-mat-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wire.mat = btn.dataset.mat;
+          saveState();
+          updateWire();
+        });
+      });
+
+      document.querySelectorAll('#wire-lay-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wire.lay = btn.dataset.lay;
+          saveState();
+          updateWire();
+        });
+      });
+
+      document.querySelectorAll('#wire-net-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wire.net = btn.dataset.net;
+          if (btn.dataset.net === 'dc') state.wire.v = 12;
+          if (btn.dataset.net === 'ac1') state.wire.v = 230;
+          if (btn.dataset.net === 'ac3') state.wire.v = 400;
+          document.getElementById('wire-v').value = state.wire.v;
+          saveState();
+          updateWire();
+        });
+      });
+
+      ['wire-v', 'wire-len', 'wire-load', 'wire-load-unit'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.wire.v = document.getElementById('wire-v').value;
+          state.wire.len = document.getElementById('wire-len').value;
+          state.wire.load = document.getElementById('wire-load').value;
+          state.wire.loadUnit = document.getElementById('wire-load-unit').value;
+          saveState();
+          updateWire();
+        });
+      });
+
+      /* =========================================================
+         МОДУЛЬ 5: ВРЕМЯ АВТОНОМНОЙ РАБОТЫ ОТ АКБ
+         ========================================================= */
+      function updateBattery() {
+        const b = state.bat;
+        document.querySelectorAll('#bat-cap-type-seg .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.captype === b.capType);
+        });
+        document.getElementById('bat-mah-group').style.display = b.capType === 'mah' ? 'grid' : 'none';
+        document.getElementById('bat-wh-group').style.display = b.capType === 'wh' ? 'block' : 'none';
+
+        document.querySelectorAll('#bat-v-presets .chip').forEach(chip => {
+          chip.classList.toggle('active', Math.abs(parseFloat(chip.dataset.bv) - num(b.v)) < 0.01);
+        });
+        document.querySelectorAll('#bat-eff-presets .chip').forEach(chip => {
+          chip.classList.toggle('active', Math.abs(parseFloat(chip.dataset.eff) - num(b.eff)) < 0.01);
+        });
+        document.querySelectorAll('#bat-dod-presets .chip').forEach(chip => {
+          chip.classList.toggle('active', Math.abs(parseFloat(chip.dataset.dod) - num(b.dod)) < 0.01);
+        });
+
+        const vBat = Math.max(0.1, num(b.v, 3.7));
+        const totalWh = b.capType === 'mah'
+          ? (num(b.mah, 0) / 1000) * vBat
+          : num(b.wh, 0);
+
+        const eff = Math.min(100, Math.max(1, num(b.eff, 85))) / 100;
+        const dod = Math.min(100, Math.max(1, num(b.dod, 80))) / 100;
+        const usableWh = totalWh * dod * eff;
+
+        const fillBar = document.getElementById('bat-fill-bar');
+        const fillText = document.getElementById('bat-fill-text');
+        const pctEffective = Math.round(dod * eff * 100);
+        fillBar.style.width = Math.min(100, Math.max(4, pctEffective)) + '%';
+        fillText.textContent = `Полезная отдача энергии: ${pctEffective}% (${fmtNum(usableWh, 2)} Вт·ч)`;
+
+        const loadVal = num(b.load, 0);
+        let loadWatts = 0;
+        if (b.loadUnit === 'ma') {
+          loadWatts = (loadVal / 1000) * vBat;
+        } else if (b.loadUnit === 'a') {
+          loadWatts = loadVal * vBat;
+        } else {
+          loadWatts = loadVal;
+        }
+
+        const out = document.getElementById('bat-results');
+        if (totalWh <= 0 || loadWatts <= 0) {
+          out.innerHTML = `<div class="alert-box danger">Укажите ёмкость аккумулятора и ненулевую нагрузку.</div>`;
+          return;
+        }
+
+        const totalHours = usableWh / loadWatts;
+        const totalMinutes = Math.round(totalHours * 60);
+        const days = Math.floor(totalMinutes / (60 * 24));
+        const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+        const mins = totalMinutes % 60;
+
+        let timeParts = [];
+        if (days > 0) timeParts.push(`${days} дн`);
+        if (hours > 0 || days > 0) timeParts.push(`${hours} ч`);
+        timeParts.push(`${mins} мин`);
+        const timeStr = timeParts.join(' ');
+
+        out.innerHTML = `<div class="results-grid">
+          ${resultCardHTML('Расчётное время работы', timeStr, `Всего: ${fmtNum(totalHours, 2)} часов непрерывной работы`, 'emerald')}
+          ${resultCardHTML('Полезная энергия батареи', `${fmtNum(usableWh, 2)} Вт·ч`, `Номинальная ёмкость: ${fmtNum(totalWh, 2)} Вт·ч (DoD ${Math.round(dod * 100)}%, КПД ${Math.round(eff * 100)}%)`, 'blue')}
+          ${resultCardHTML('Средняя мощность потребления', `${fmtNum(loadWatts, 2)} Вт`, `Ток от АКБ с учётом КПД: ${fmtNum((loadWatts / eff) / vBat, 2)} А при ${fmtNum(vBat, 1)} В`)}
+        </div>`;
+      }
+
+      document.querySelectorAll('#bat-cap-type-seg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bat.capType = btn.dataset.captype;
+          saveState();
+          updateBattery();
+        });
+      });
+
+      document.querySelectorAll('#bat-v-presets .chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.bat.v = chip.dataset.bv;
+          document.getElementById('bat-v').value = chip.dataset.bv;
+          saveState();
+          updateBattery();
+        });
+      });
+
+      document.querySelectorAll('#bat-eff-presets .chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.bat.eff = chip.dataset.eff;
+          document.getElementById('bat-eff').value = chip.dataset.eff;
+          saveState();
+          updateBattery();
+        });
+      });
+
+      document.querySelectorAll('#bat-dod-presets .chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.bat.dod = chip.dataset.dod;
+          document.getElementById('bat-dod').value = chip.dataset.dod;
+          saveState();
+          updateBattery();
+        });
+      });
+
+      ['bat-mah', 'bat-v', 'bat-wh', 'bat-load', 'bat-load-unit', 'bat-eff', 'bat-dod'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.bat.mah = document.getElementById('bat-mah').value;
+          state.bat.v = document.getElementById('bat-v').value;
+          state.bat.wh = document.getElementById('bat-wh').value;
+          state.bat.load = document.getElementById('bat-load').value;
+          state.bat.loadUnit = document.getElementById('bat-load-unit').value;
+          state.bat.eff = document.getElementById('bat-eff').value;
+          state.bat.dod = document.getElementById('bat-dod').value;
+          saveState();
+          updateBattery();
+        });
+      });
+
+      /* =========================================================
+         МОДУЛЬ 6: МАРКИРОВКА КОНДЕНСАТОРОВ
+         ========================================================= */
+      function parseCapCode(raw) {
+        const s = String(raw || '').trim().toUpperCase().replace(',', '.');
+        if (!s) return null;
+
+        const letterMatch = s.match(/^(\d*)([PNUМR])(\d*)$/);
+        if (letterMatch && (letterMatch[1] || letterMatch[3])) {
+          const intPart = letterMatch[1] || '0';
+          const unitChar = letterMatch[2];
+          const fracPart = letterMatch[3] || '';
+          const val = parseFloat(intPart + (fracPart ? '.' + fracPart : ''));
+          if (!Number.isFinite(val) || val <= 0) return null;
+          if (unitChar === 'P' || unitChar === 'R') return val;
+          if (unitChar === 'N') return val * 1e3;
+          if (unitChar === 'U' || unitChar === 'М') return val * 1e6;
+        }
+
+        if (/^\d+$/.test(s)) {
+          if (s.length <= 2) {
+            const pf = parseInt(s, 10);
+            return pf > 0 ? pf : null;
+          }
+          if (s.length === 3) {
+            const base = parseInt(s.slice(0, 2), 10);
+            const exp = parseInt(s.slice(2, 3), 10);
+            if (exp === 9) return base * 0.1;
+            if (exp === 8) return base * 0.01;
+            return base * Math.pow(10, exp);
+          }
+          if (s.length === 4) {
+            const base = parseInt(s.slice(0, 3), 10);
+            const exp = parseInt(s.slice(3, 4), 10);
+            return base * Math.pow(10, exp);
+          }
+        }
+        return null;
+      }
+
+      function updateCapacitor() {
+        const inputEl = document.getElementById('cap-code');
+        const raw = (state.capCode || inputEl.value || '104').trim();
+        document.getElementById('svg-cap-text').textContent = raw.toUpperCase() || '—';
+
+        document.querySelectorAll('#cap-presets .chip').forEach(chip => {
+          chip.classList.toggle('active', chip.dataset.ccode.toUpperCase() === raw.toUpperCase());
+        });
+
+        const pf = parseCapCode(raw);
+        const out = document.getElementById('cap-results');
+
+        if (!pf || pf <= 0) {
+          out.innerHTML = `<div class="alert-box danger">Неизвестный формат маркировки. Примеры: <b>104</b>, <b>472</b>, <b>1003</b>, <b>4n7</b>, <b>2u2</b>, <b>R47</b>.</div>`;
+          return;
+        }
+
+        const nf = pf / 1e3;
+        const uf = pf / 1e6;
+
+        let primary = '';
+        if (uf >= 1) primary = `${fmtNum(uf, 4)} мкФ (uF)`;
+        else if (nf >= 1) primary = `${fmtNum(nf, 4)} нФ (nF)`;
+        else primary = `${fmtNum(pf, 3)} пФ (pF)`;
+
+        out.innerHTML = `<div class="results-grid">
+          ${resultCardHTML('Номинальная ёмкость', primary, `Код маркировки: ${raw.toUpperCase()}`, 'blue')}
+          ${resultCardHTML('В пикофарадах (пФ / pF)', `${fmtNum(pf, 3)} пФ`)}
+          ${resultCardHTML('В нанофарадах (нФ / nF)', `${fmtNum(nf, 5)} нФ`)}
+          ${resultCardHTML('В микрофарадах (мкФ / µF)', `${fmtNum(uf, 6)} мкФ`, '', 'emerald')}
+        </div>`;
+      }
+
+      document.getElementById('cap-code').addEventListener('input', (e) => {
+        state.capCode = e.target.value;
+        saveState();
+        updateCapacitor();
+      });
+
+      document.querySelectorAll('#cap-presets .chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.capCode = chip.dataset.ccode;
+          document.getElementById('cap-code').value = chip.dataset.ccode;
+          saveState();
+          updateCapacitor();
+        });
+      });
+
+      /* Инициализация сохранённых значений в полях при старте */
+      function hydrateInputs() {
+        document.getElementById('div-vin').value = state.div.vin;
+        document.getElementById('div-r1').value = state.div.r1;
+        document.getElementById('div-r1-unit').value = state.div.r1Unit;
+        document.getElementById('div-r2').value = state.div.r2;
+        document.getElementById('div-r2-unit').value = state.div.r2Unit;
+        document.getElementById('div-vtarget').value = state.div.vtarget;
+
+        document.getElementById('led-vcc').value = state.led.vcc;
+        document.getElementById('led-vf').value = state.led.vf;
+        document.getElementById('led-if').value = state.led.ifMa;
+        document.getElementById('led-count').value = state.led.count;
+
+        document.getElementById('wire-v').value = state.wire.v;
+        document.getElementById('wire-len').value = state.wire.len;
+        document.getElementById('wire-load').value = state.wire.load;
+        document.getElementById('wire-load-unit').value = state.wire.loadUnit;
+
+        document.getElementById('bat-mah').value = state.bat.mah;
+        document.getElementById('bat-v').value = state.bat.v;
+        document.getElementById('bat-wh').value = state.bat.wh;
+        document.getElementById('bat-load').value = state.bat.load;
+        document.getElementById('bat-load-unit').value = state.bat.loadUnit;
+        document.getElementById('bat-eff').value = state.bat.eff;
+        document.getElementById('bat-dod').value = state.bat.dod;
+
+        document.getElementById('cap-code').value = state.capCode;
+      }
+
+      hydrateInputs();
+      setActiveTab(state.activeTab);
+      renderResistorSelectors();
+      updateResistorCalc(true);
+      updateDivider();
+      updateLed();
+      updateWire();
+      updateBattery();
+      updateCapacitor();
+
+      /* Регистрация Service Worker для полной офлайн-работы */
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
