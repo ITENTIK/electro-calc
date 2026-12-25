@@ -54,4 +54,4 @@
 1. Загрузите в репозиторий файлы `index.html`, `sw.js` и `README.md`.
 2. Перейдите в настройки репозитория: **Settings → Pages**.
 3. В разделе **Build and deployment** выберите источник **Deploy from a branch**, укажите ветку `main` и папку `/ (root)`, затем нажмите **Save**.
-4. Через 1–2 минуты приложение станет доступно по ссылке GitHub Pages.
+4. https://itentik.github.io/electro-calc/
